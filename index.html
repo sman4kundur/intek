@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Khusus Admin & Pendaftaran - Wifi INTEK</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        @keyframes wifiPulseRing {
+            0% {
+                transform: scale(0.85);
+                opacity: 0.55;
+            }
+            70% {
+                transform: scale(1.75);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1.75);
+                opacity: 0;
+            }
+        }
+        .wifi-wave-ring {
+            animation: wifiPulseRing 2.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-800 antialiased selection:bg-sky-500 selection:text-white min-h-screen">
+
+    <!-- Notifikasi Toast Aman Tanpa Alert() -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Modal WhatsApp Instan Setelah Kirim Form -->
+    <div id="wa-modal" class="hidden fixed inset-0 z-[90] items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-slate-900 text-lg">Pendaftaran Tersimpan</h3>
+                        <p class="text-xs text-slate-500">Data masuk ke Admin & siap kirim WhatsApp</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeWaModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+                Pendaftaran Anda sudah tercatat pada sistem <span class="font-semibold text-slate-800">Wifi INTEK</span>. Klik tombol di bawah ini jika WhatsApp ke nomor tujuan <span class="font-semibold text-emerald-700">+6285264614344</span> belum terbuka otomatis:
+            </p>
+            <div id="wa-modal-actions" class="space-y-2.5 mb-5"></div>
+            <button type="button" onclick="closeWaModal()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-colors cursor-pointer">
+                Selesai & Tutup
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. HALAMAN UTAMA PELANGGAN WIFI INTEK (DEFAULT TERBUKA)              -->
+    <!-- ===================================================================== -->
+    <div id="portal-customer-screen" class="min-h-screen flex flex-col bg-slate-50">
+        <!-- Navbar Pelanggan -->
+        <nav class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-white/10 text-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+                <a href="#top" onclick="window.toggleCustomerForm(false); return false;" class="flex items-center gap-3 group shrink-0">
+                    <svg class="h-8 sm:h-10 w-auto" viewBox="0 0 2048 569" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="INTEK Internet Service Provider">
+                        <rect x="42" y="24" width="112" height="360" fill="#FFFFFF"/>
+                        <path d="M292 384V24H402L602 246V24H712V384H602L402 162V384H292Z" fill="#FFFFFF"/>
+                        <path d="M830 24H1180V116H1060V384H950V116H830V24Z" fill="#FFFFFF"/>
+                        <polygon points="1285,24 1590,24 1562,110 1313,110" fill="#FFFFFF"/>
+                        <rect x="1313" y="161" width="249" height="86" fill="#FFFFFF"/>
+                        <polygon points="1313,298 1562,298 1590,384 1285,384" fill="#FFFFFF"/>
+                        <path d="M1692 24H1804V168L1930 24H2044L1904 186L2048 384H1922L1804 220V384H1692V24Z" fill="#FFFFFF"/>
+                        <text x="1024" y="544" fill="#FFFFFF" font-family="'Plus Jakarta Sans', 'Inter', Arial, sans-serif" font-weight="800" font-size="136" letter-spacing="11" text-anchor="middle">Internet Service Provider</text>
+                    </svg>
+                </a>
+
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button type="button" onclick="window.toggleCustomerForm(true)"
+                        class="inline-flex items-center gap-2 px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm transition-all shadow-lg shadow-sky-500/25 cursor-pointer">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>Daftar Sekarang</span>
+                    </button>
+                    <button type="button" id="btn-back-to-admin" onclick="window.backToAdminFromCustomer()"
+                        class="hidden items-center gap-1.5 px-3.5 py-2 sm:py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-semibold border border-emerald-400/30 transition-colors cursor-pointer">
+                        <i class="fa-solid fa-gauge-high"></i>
+                        <span class="hidden sm:inline">Dashboard Admin</span>
+                    </button>
+                    <button type="button" id="btn-open-admin-login" onclick="window.openAdminLoginModal()"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 sm:py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold border border-white/15 transition-colors cursor-pointer">
+                        <i class="fa-solid fa-user-shield text-sky-400"></i>
+                        <span>Admin Login</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section Dinamis dengan Background WiFi Modern -->
+        <section id="top" class="relative min-h-[84vh] flex items-center justify-center overflow-hidden bg-slate-950 text-white">
+            <img id="cust-hero-bg"
+                src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=1920&q=80"
+                onerror="this.src='https://placehold.co/1920x1080/090d16/38bdf8?text=Wifi+INTEK'"
+                alt="Background Jaringan Wifi INTEK"
+                class="absolute inset-0 w-full h-full object-cover object-center opacity-55">
+            <div id="cust-hero-overlay" class="absolute inset-0" style="background: linear-gradient(135deg, rgba(2, 132, 199, 0.35) 0%, rgba(15, 23, 42, 0.88) 55%, rgba(2, 6, 23, 0.96) 100%);"></div>
+
+            <!-- Grid & Gelombang Sinyal WiFi Dekoratif -->
+            <div class="pointer-events-none absolute inset-0 overflow-hidden">
+                <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#38bdf8 1px, transparent 1px); background-size: 32px 32px;"></div>
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
+                    <span class="wifi-wave-ring absolute w-72 h-72 sm:w-[28rem] sm:h-[28rem] rounded-full border border-sky-400/35"></span>
+                    <span class="wifi-wave-ring absolute w-52 h-52 sm:w-80 sm:h-80 rounded-full border border-cyan-300/30" style="animation-delay: 0.9s;"></span>
+                    <span class="wifi-wave-ring absolute w-36 h-36 sm:w-56 sm:h-56 rounded-full border border-sky-300/25" style="animation-delay: 1.8s;"></span>
+                </div>
+            </div>
+
+            <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
+                <div class="flex justify-center mb-6">
+                    <svg class="h-14 sm:h-20 w-auto drop-shadow-2xl" viewBox="0 0 2048 569" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="42" y="24" width="112" height="360" fill="#FFFFFF"/>
+                        <path d="M292 384V24H402L602 246V24H712V384H602L402 162V384H292Z" fill="#FFFFFF"/>
+                        <path d="M830 24H1180V116H1060V384H950V116H830V24Z" fill="#FFFFFF"/>
+                        <polygon points="1285,24 1590,24 1562,110 1313,110" fill="#FFFFFF"/>
+                        <rect x="1313" y="161" width="249" height="86" fill="#FFFFFF"/>
+                        <polygon points="1313,298 1562,298 1590,384 1285,384" fill="#FFFFFF"/>
+                        <path d="M1692 24H1804V168L1930 24H2044L1904 186L2048 384H1922L1804 220V384H1692V24Z" fill="#FFFFFF"/>
+                        <text x="1024" y="544" fill="#FFFFFF" font-family="'Plus Jakarta Sans', 'Inter', Arial, sans-serif" font-weight="800" font-size="136" letter-spacing="11" text-anchor="middle">Internet Service Provider</text>
+                    </svg>
+                </div>
+
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs sm:text-sm font-semibold mb-6">
+                    <i class="fa-solid fa-wifi text-sky-400 animate-pulse"></i>
+                    <span id="cust-hero-subtitle">Jaringan Internet Fiber Optik & WiFi Super Cepat</span>
+                </div>
+
+                <h1 id="cust-hero-title" class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-5">
+                    Koneksi Tanpa Batas untuk Rumah & Bisnis Anda Bersama Wifi INTEK
+                </h1>
+
+                <p id="cust-hero-desc" class="text-base sm:text-lg text-slate-200 max-w-2xl mx-auto leading-relaxed mb-9">
+                    Nikmati layanan internet unlimited tanpa FUP dengan harga terjangkau mulai Rp 150.000/bulan. Pemasangan cepat, dukungan teknis 24/7, dan sinyal WiFi stabil di segala cuaca.
+                </p>
+
+                <button type="button" onclick="window.toggleCustomerForm(true)"
+                    class="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-base sm:text-lg transition-all shadow-xl shadow-sky-500/30 cursor-pointer">
+                    <i class="fa-solid fa-wifi"></i>
+                    <span>Daftar Sekarang</span>
+                    <i class="fa-solid fa-arrow-down"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Ringkasan Pilihan Paket Wifi INTEK -->
+        <section id="paket-info" class="py-12 sm:py-16 bg-slate-900 text-white border-t border-white/10">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-10">
+                    <span class="inline-block px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 text-xs font-bold uppercase tracking-wider mb-3">Pilihan Paket</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-extrabold">Paket Internet Rumahan & Usaha</h2>
+                    <p class="text-sm sm:text-base text-slate-300 mt-2">Pilih kecepatan sesuai kebutuhan Anda, lalu klik Daftar Sekarang untuk mengisi formulir pemasangan.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300">Paket Hemat</span>
+                                <i class="fa-solid fa-gauge text-sky-400"></i>
+                            </div>
+                            <div class="font-display text-2xl font-extrabold text-white">13 Mbps</div>
+                            <div class="text-2xl font-extrabold text-sky-400 mt-1">Rp 150.000 <span class="text-xs font-normal text-slate-400">/ bulan</span></div>
+                            <p class="text-xs text-slate-300 mt-3">Cocok untuk browsing, media sosial, belajar online, dan streaming harian.</p>
+                        </div>
+                        <button type="button" onclick="selectPackageAndOpenForm('Paket 150.000 ( 13 Mbps )')"
+                            class="mt-6 w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition-colors cursor-pointer">
+                            Pilih Paket Ini
+                        </button>
+                    </div>
+
+                    <div class="rounded-2xl bg-gradient-to-b from-sky-950/90 to-slate-800/90 border-2 border-sky-400/60 p-6 flex flex-col justify-between shadow-xl shadow-sky-950/50">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-sky-400 text-slate-950">Terpopuler</span>
+                                <i class="fa-solid fa-bolt text-amber-300"></i>
+                            </div>
+                            <div class="font-display text-2xl font-extrabold text-white">20 Mbps</div>
+                            <div class="text-2xl font-extrabold text-sky-300 mt-1">Rp 200.000 <span class="text-xs font-normal text-slate-300">/ bulan</span></div>
+                            <p class="text-xs text-slate-200 mt-3">Ideal untuk keluarga aktif, multi-perangkat, HD streaming, dan kerja remote.</p>
+                        </div>
+                        <button type="button" onclick="selectPackageAndOpenForm('Paket 200.000 ( 20 Mbps )')"
+                            class="mt-6 w-full py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-sm transition-colors cursor-pointer">
+                            Pilih Paket Ini
+                        </button>
+                    </div>
+
+                    <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300">Super Ngebut</span>
+                                <i class="fa-solid fa-rocket text-sky-400"></i>
+                            </div>
+                            <div class="font-display text-2xl font-extrabold text-white">25 Mbps</div>
+                            <div class="text-2xl font-extrabold text-sky-400 mt-1">Rp 250.000 <span class="text-xs font-normal text-slate-400">/ bulan</span></div>
+                            <p class="text-xs text-slate-300 mt-3">Performa maksimal untuk gaming, unggah file besar, kafe, atau kantor kecil.</p>
+                        </div>
+                        <button type="button" onclick="selectPackageAndOpenForm('Paket 250.000 ( 25 Mbps )')"
+                            class="mt-6 w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition-colors cursor-pointer">
+                            Pilih Paket Ini
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Formulir Pendaftaran Pelanggan (Tersembunyi Default, Muncul Saat Klik Daftar Sekarang) -->
+        <section id="cust-form-section" class="hidden py-14 sm:py-20 bg-slate-50">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+                    <div class="bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 px-6 sm:px-10 py-6 text-white flex items-center justify-between gap-4">
+                        <div>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold">Formulir Pemasangan Baru Wifi INTEK</h2>
+                            <p class="text-xs sm:text-sm text-sky-200 mt-1">Lengkapi data diri, pilihan paket, dan titik lokasi pemasangan Anda.</p>
+                        </div>
+                        <button type="button" onclick="window.toggleCustomerForm(false)" title="Tutup Formulir"
+                            class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors shrink-0 cursor-pointer">
+                            <i class="fa-solid fa-xmark text-lg"></i>
+                        </button>
+                    </div>
+
+                    <form id="cust-registration-form" onsubmit="submitCustomerForm(event)" class="p-6 sm:p-10 space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="cust-nama" class="block text-sm font-bold text-slate-700 mb-2">
+                                    Nama Lengkap <span class="text-rose-500">*</span>
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                        <i class="fa-regular fa-user"></i>
+                                    </span>
+                                    <input type="text" id="cust-nama" required placeholder="Masukkan nama lengkap Anda"
+                                        class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="cust-wa" class="block text-sm font-bold text-slate-700 mb-2">
+                                    No Handphone (WA) <span class="text-rose-500">*</span>
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-emerald-600">
+                                        <i class="fa-brands fa-whatsapp text-base"></i>
+                                    </span>
+                                    <input type="tel" id="cust-wa" required placeholder="Contoh: 081234567890"
+                                        class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-3">
+                                Pilihan Paket <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="cust-package-options">
+                                <label class="package-card cursor-pointer relative flex flex-col justify-between p-4 rounded-2xl border-2 border-sky-500 bg-sky-50/60 transition-all">
+                                    <input type="radio" name="cust_paket" value="Paket 150.000 ( 13 Mbps )" checked class="sr-only">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700">Paket 1</span>
+                                            <i class="fa-solid fa-circle-check text-sky-600 check-icon text-lg"></i>
+                                        </div>
+                                        <div class="font-display text-lg font-extrabold text-slate-900">13 Mbps</div>
+                                        <div class="text-base font-bold text-sky-700 mt-0.5">Rp 150.000 <span class="text-xs font-normal text-slate-500">/ bln</span></div>
+                                    </div>
+                                    <p class="text-xs text-slate-600 mt-3">Cocok untuk browsing, sosmed & streaming harian.</p>
+                                </label>
+
+                                <label class="package-card cursor-pointer relative flex flex-col justify-between p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-sky-300 transition-all">
+                                    <input type="radio" name="cust_paket" value="Paket 200.000 ( 20 Mbps )" class="sr-only">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700">Paket 2</span>
+                                            <i class="fa-regular fa-circle text-slate-300 check-icon text-lg"></i>
+                                        </div>
+                                        <div class="font-display text-lg font-extrabold text-slate-900">20 Mbps</div>
+                                        <div class="text-base font-bold text-sky-700 mt-0.5">Rp 200.000 <span class="text-xs font-normal text-slate-500">/ bln</span></div>
+                                    </div>
+                                    <p class="text-xs text-slate-600 mt-3">Ideal untuk keluarga, WFH & multi-perangkat.</p>
+                                </label>
+
+                                <label class="package-card cursor-pointer relative flex flex-col justify-between p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-sky-300 transition-all">
+                                    <input type="radio" name="cust_paket" value="Paket 250.000 ( 25 Mbps )" class="sr-only">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">Paket 3</span>
+                                            <i class="fa-regular fa-circle text-slate-300 check-icon text-lg"></i>
+                                        </div>
+                                        <div class="font-display text-lg font-extrabold text-slate-900">25 Mbps</div>
+                                        <div class="text-base font-bold text-sky-700 mt-0.5">Rp 250.000 <span class="text-xs font-normal text-slate-500">/ bln</span></div>
+                                    </div>
+                                    <p class="text-xs text-slate-600 mt-3">Kecepatan tinggi untuk gaming, usaha & streaming HD.</p>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="cust-alamat" class="block text-sm font-bold text-slate-700 mb-2">
+                                Alamat Lengkap Pemasangan <span class="text-rose-500">*</span>
+                            </label>
+                            <textarea id="cust-alamat" rows="3" required placeholder="Contoh: Jl. Merdeka No. 12, RT 02 / RW 04, Kelurahan/Desa..."
+                                class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <label class="block text-sm font-bold text-slate-700">
+                            Foto Rumah Calon Pelanggan <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="btn-auto-camera" onclick="openAutoHouseCamera()"
+                                class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+                                <i class="fa-solid fa-camera"></i>
+                                <span>Kamera Otomatis</span>
+                            </button>
+                            <label for="cust-foto-file"
+                                class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold border border-slate-300 transition-colors cursor-pointer">
+                                <i class="fa-regular fa-image"></i>
+                                <span>Pilih File</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Input File Kamera Otomatis (capture="environment") -->
+                    <input type="file" id="cust-foto-camera" accept="image/jpeg,image/jpg,image/png" capture="environment"
+                        onchange="handleHousePhotoSelection(this.files && this.files[0]); this.value='';" class="hidden">
+
+                    <!-- Input File Galeri / Dokumen -->
+                    <input type="file" id="cust-foto-file" accept="image/jpeg,image/jpg,image/png"
+                        onchange="handleHousePhotoSelection(this.files && this.files[0]); this.value='';" class="hidden">
+
+                    <!-- Modal / Live Preview Kamera Otomatis Browser -->
+                    <div id="live-camera-box" class="hidden rounded-2xl border-2 border-emerald-500/60 bg-slate-950 p-4 text-white space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-bold text-emerald-400 flex items-center gap-2">
+                                <i class="fa-solid fa-video animate-pulse"></i> Kamera Otomatis Aktif - Arahkan ke Rumah
+                            </span>
+                            <button type="button" onclick="window.stopLiveCamera()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs cursor-pointer">
+                                Tutup Kamera
+                            </button>
+                        </div>
+                        <video id="house-camera-video" autoplay playsinline muted class="w-full max-h-72 object-cover rounded-xl bg-black"></video>
+                        <canvas id="house-camera-canvas" class="hidden"></canvas>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="window.captureFromLiveCamera()"
+                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm cursor-pointer">
+                                <i class="fa-solid fa-camera-retro"></i>
+                                <span>Ambil Foto Rumah Sekarang</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Area Pratinjau Foto Rumah -->
+                    <div id="cust-foto-preview-wrapper" class="hidden rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                            <img id="cust-foto-preview" src="#" alt="Pratinjau Foto Rumah Calon Pelanggan"
+                                class="w-full sm:w-44 h-36 object-cover rounded-xl border border-slate-300 bg-white">
+                            <div class="flex-1 min-w-0 space-y-1">
+                                <div id="cust-foto-nama-file" class="text-sm font-bold text-slate-800 truncate">-</div>
+                                <div id="cust-foto-ukuran-file" class="text-xs text-slate-500">-</div>
+                                <div class="pt-2 flex flex-wrap gap-2">
+                                    <button type="button" onclick="openAutoHouseCamera()"
+                                        class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold cursor-pointer">
+                                        <i class="fa-solid fa-camera mr-1"></i> Foto Ulang
+                                    </button>
+                                    <button type="button" onclick="clearHousePhoto()"
+                                        class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold cursor-pointer">
+                                        <i class="fa-solid fa-trash-can mr-1"></i> Hapus Foto
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p id="cust-foto-status" class="text-xs text-slate-500">
+                        Klik <strong>Kamera Otomatis</strong> untuk memfoto rumah langsung. Format: <strong>JPEG, JPG, atau PNG</strong>, ukuran maksimal <strong>1 MB</strong>.
+                    </p>
+                </div>
+
+                <button type="submit"
+                            class="w-full py-4 px-6 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-display font-bold text-base sm:text-lg shadow-xl shadow-sky-600/25 transition-all flex items-center justify-center gap-3 cursor-pointer">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Kirim Pendaftaran Sekarang</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer Pelanggan -->
+        <footer class="mt-auto bg-slate-950 text-slate-400 py-8 border-t border-white/10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+                <div class="flex items-center gap-3">
+                    <svg class="h-7 w-auto" viewBox="0 0 2048 569" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="42" y="24" width="112" height="360" fill="#FFFFFF"/>
+                        <path d="M292 384V24H402L602 246V24H712V384H602L402 162V384H292Z" fill="#FFFFFF"/>
+                        <path d="M830 24H1180V116H1060V384H950V116H830V24Z" fill="#FFFFFF"/>
+                        <polygon points="1285,24 1590,24 1562,110 1313,110" fill="#FFFFFF"/>
+                        <rect x="1313" y="161" width="249" height="86" fill="#FFFFFF"/>
+                        <polygon points="1313,298 1562,298 1590,384 1285,384" fill="#FFFFFF"/>
+                        <path d="M1692 24H1804V168L1930 24H2044L1904 186L2048 384H1922L1804 220V384H1692V24Z" fill="#FFFFFF"/>
+                        <text x="1024" y="544" fill="#FFFFFF" font-family="'Plus Jakarta Sans', 'Inter', Arial, sans-serif" font-weight="800" font-size="136" letter-spacing="11" text-anchor="middle">Internet Service Provider</text>
+                    </svg>
+                    <span>&copy; <span id="footer-year">2026</span> Wifi INTEK. Semua hak dilindungi.</span>
+                </div>
+                <button type="button" onclick="window.openAdminLoginModal()" class="text-slate-300 hover:text-sky-400 font-semibold transition-colors cursor-pointer">
+                    <i class="fa-solid fa-user-shield mr-1"></i> Portal Admin
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. MODAL POPUP ADMIN LOGIN (TERSEMBUNYI SECARA DEFAULT)              -->
+    <!-- ===================================================================== -->
+    <div id="portal-login-screen" class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden relative">
+            <button type="button" onclick="window.closeAdminLoginModal()" title="Tutup"
+                class="absolute top-4 right-4 z-20 w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="bg-slate-900 px-8 py-8 text-center relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 w-36 h-36 bg-sky-500/20 rounded-full blur-2xl"></div>
+                <div class="relative z-10 flex flex-col items-center">
+                    <svg class="h-11 w-auto mb-3" viewBox="0 0 2048 569" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="INTEK Internet Service Provider">
+                        <rect x="42" y="24" width="112" height="360" fill="#FFFFFF"/>
+                        <path d="M292 384V24H402L602 246V24H712V384H602L402 162V384H292Z" fill="#FFFFFF"/>
+                        <path d="M830 24H1180V116H1060V384H950V116H830V24Z" fill="#FFFFFF"/>
+                        <polygon points="1285,24 1590,24 1562,110 1313,110" fill="#FFFFFF"/>
+                        <rect x="1313" y="161" width="249" height="86" fill="#FFFFFF"/>
+                        <polygon points="1313,298 1562,298 1590,384 1285,384" fill="#FFFFFF"/>
+                        <path d="M1692 24H1804V168L1930 24H2044L1904 186L2048 384H1922L1804 220V384H1692V24Z" fill="#FFFFFF"/>
+                        <text x="1024" y="544" fill="#FFFFFF" font-family="'Plus Jakarta Sans', 'Inter', Arial, sans-serif" font-weight="800" font-size="136" letter-spacing="11" text-anchor="middle">Internet Service Provider</text>
+                    </svg>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-300 text-xs font-semibold">
+                        <i class="fa-solid fa-shield-halved"></i> Portal Khusus Administrator
+                    </span>
+                </div>
+            </div>
+
+            <form onsubmit="submitPortalLogin(event)" autocomplete="off" class="p-6 sm:p-8 space-y-5">
+                <div>
+                    <label for="portal-user" class="block text-sm font-bold text-slate-700 mb-1.5">Username Admin</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </span>
+                        <input type="text" id="portal-user" required autocomplete="off" placeholder="Masukkan username admin"
+                            class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="portal-pass" class="block text-sm font-semibold text-slate-700 mb-1.5">Password Admin</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
+                        <input type="password" id="portal-pass" required autocomplete="new-password" placeholder="Masukkan password admin"
+                            class="w-full pl-10 pr-11 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <button type="button" onclick="togglePassField('portal-pass', this)" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-lg shadow-sky-600/25 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Masuk ke Portal Admin</span>
+                </button>
+
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span id="sync-status-badge" class="inline-flex items-center gap-1.5 text-emerald-600 font-medium">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Portal Siap
+                    </span>
+                    <button type="button" onclick="window.closeAdminLoginModal(); window.toggleCustomerForm(true);" class="font-semibold text-sky-600 hover:underline cursor-pointer">
+                        Daftar Pelanggan &rarr;
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 3. DASHBOARD UTAMA PORTAL ADMIN (TERKONEKSI REAL-TIME)                -->
+    <!-- ===================================================================== -->
+    <div id="portal-dashboard-screen" class="hidden min-h-screen bg-slate-100 flex-col">
+        <header class="sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800 shadow-md">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <svg class="h-8 sm:h-9 w-auto shrink-0" viewBox="0 0 2048 569" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="INTEK Internet Service Provider">
+                        <rect x="42" y="24" width="112" height="360" fill="#FFFFFF"/>
+                        <path d="M292 384V24H402L602 246V24H712V384H602L402 162V384H292Z" fill="#FFFFFF"/>
+                        <path d="M830 24H1180V116H1060V384H950V116H830V24Z" fill="#FFFFFF"/>
+                        <polygon points="1285,24 1590,24 1562,110 1313,110" fill="#FFFFFF"/>
+                        <rect x="1313" y="161" width="249" height="86" fill="#FFFFFF"/>
+                        <polygon points="1313,298 1562,298 1590,384 1285,384" fill="#FFFFFF"/>
+                        <path d="M1692 24H1804V168L1930 24H2044L1904 186L2048 384H1922L1804 220V384H1692V24Z" fill="#FFFFFF"/>
+                        <text x="1024" y="544" fill="#FFFFFF" font-family="'Plus Jakarta Sans', 'Inter', Arial, sans-serif" font-weight="800" font-size="136" letter-spacing="11" text-anchor="middle">Internet Service Provider</text>
+                    </svg>
+                    <div class="truncate">
+                        <div class="font-display font-bold text-sm sm:text-base leading-tight truncate">Portal Khusus Admin</div>
+                        <div class="text-[11px] text-emerald-400 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span>Tersinkronisasi</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <button type="button" onclick="window.openPublicApp(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium transition-colors cursor-pointer">
+                        <i class="fa-solid fa-globe"></i>
+                        <span class="hidden sm:inline">Halaman Pelanggan</span>
+                    </button>
+                    <button type="button" onclick="window.logoutPortal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors cursor-pointer">
+                        <i class="fa-solid fa-power-off"></i>
+                        <span>Keluar</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 flex-1">
+            <!-- Statistik Ringkas -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/70">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Pendaftar</span>
+                        <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-users"></i></span>
+                    </div>
+                    <div id="stat-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">0</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/70">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Menunggu Pasang</span>
+                        <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-clock"></i></span>
+                    </div>
+                    <div id="stat-baru" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-2">0</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/70">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Sudah Terpasang</span>
+                        <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-circle-check"></i></span>
+                    </div>
+                    <div id="stat-terpasang" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-2">0</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/70">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Estimasi Pendapatan</span>
+                        <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-wallet"></i></span>
+                    </div>
+                    <div id="stat-omzet" class="text-xl sm:text-2xl font-extrabold text-indigo-600 mt-2">Rp 0</div>
+                </div>
+            </div>
+
+            <!-- Navigasi Tab Portal -->
+            <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+                <button type="button" onclick="switchPortalTab('pendaftar')" id="tab-btn-pendaftar"
+                    class="portal-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-sky-600 text-white shadow-sm transition-all flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-table-list"></i> Data Pelanggan Masuk
+                </button>
+                <button type="button" onclick="switchPortalTab('tampilan')" id="tab-btn-tampilan"
+                    class="portal-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 transition-all flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Background & Teks Utama
+                </button>
+                <button type="button" onclick="switchPortalTab('akun')" id="tab-btn-akun"
+                    class="portal-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 transition-all flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-key"></i> Ganti Username & Password
+                </button>
+            </div>
+
+            <!-- TAB 1: DATA PENDAFTAR -->
+            <div id="tab-panel-pendaftar" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="font-display text-lg font-bold text-slate-900">Daftar Pelanggan Mendaftar Wifi INTEK</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Data tersinkronisasi otomatis dari form pendaftaran pelanggan.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="relative flex-1 sm:w-60">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </span>
+                            <input type="text" id="search-input" oninput="renderDataTable()" placeholder="Cari nama, WA, alamat..."
+                                class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                        <select id="filter-paket" onchange="renderDataTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            <option value="">Semua Paket</option>
+                            <option value="Paket 150.000 ( 13 Mbps )">Paket 150.000 (13 Mbps)</option>
+                            <option value="Paket 200.000 ( 20 Mbps )">Paket 200.000 (20 Mbps)</option>
+                            <option value="Paket 250.000 ( 25 Mbps )">Paket 250.000 (25 Mbps)</option>
+                        </select>
+                        <button type="button" onclick="exportToCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
+                            <i class="fa-solid fa-file-csv"></i> Export CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3.5 px-4 font-semibold">No</th>
+                                <th class="py-3.5 px-4 font-semibold">Waktu Daftar</th>
+                                <th class="py-3.5 px-4 font-semibold">Nama Pelanggan</th>
+                                <th class="py-3.5 px-4 font-semibold">No HP (WA)</th>
+                                <th class="py-3.5 px-4 font-semibold">Pilihan Paket</th>
+                                <th class="py-3.5 px-4 font-semibold">Alamat</th>
+                                <th class="py-3.5 px-4 font-semibold">Foto Rumah</th>
+                                <th class="py-3.5 px-4 font-semibold">Status</th>
+                                <th class="py-3.5 px-4 font-semibold text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="registrants-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm text-slate-700"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 2: UBAH BACKGROUND & TEKS HALAMAN UTAMA -->
+            <div id="tab-panel-tampilan" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+                <div class="max-w-3xl">
+                    <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900 mb-1">Pengaturan Halaman Pembuka Website</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mb-6">Perubahan langsung diterapkan ke halaman utama pelanggan.</p>
+
+                    <form onsubmit="saveHeroConfig(event)" class="space-y-5">
+                        <div>
+                            <label for="hero-subtitle-input" class="block text-sm font-bold text-slate-700 mb-1.5">Teks Badge / Subjudul Atas</label>
+                            <input type="text" id="hero-subtitle-input" required
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+
+                        <div>
+                            <label for="hero-title-input" class="block text-sm font-bold text-slate-700 mb-1.5">Judul Utama Halaman Pembuka</label>
+                            <input type="text" id="hero-title-input" required
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+
+                        <div>
+                            <label for="hero-desc-input" class="block text-sm font-bold text-slate-700 mb-1.5">Deskripsi Halaman Pembuka</label>
+                            <textarea id="hero-desc-input" rows="3" required
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+                        </div>
+
+                        <div>
+                            <label for="hero-bg-input" class="block text-sm font-bold text-slate-700 mb-1.5">URL Gambar Background Website</label>
+                            <input type="url" id="hero-bg-input" required placeholder="https://..."
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                <button type="button" onclick="setPresetBg('https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=1920&q=80')"
+                                    class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 cursor-pointer">Preset 1: Fiber Optic</button>
+                                <button type="button" onclick="setPresetBg('https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1920&q=80')"
+                                    class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 cursor-pointer">Preset 2: Server Network</button>
+                                <button type="button" onclick="setPresetBg('https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=80')"
+                                    class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 cursor-pointer">Preset 3: Global Connectivity</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="hero-overlay-select" class="block text-sm font-bold text-slate-700 mb-1.5">Warna Lapisan Gelap Background</label>
+                            <select id="hero-overlay-select" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                <option value="linear-gradient(135deg, rgba(2, 132, 199, 0.35) 0%, rgba(15, 23, 42, 0.88) 55%, rgba(2, 6, 23, 0.96) 100%)">Biru INTEK & Gelap Elegan</option>
+                                <option value="linear-gradient(135deg, rgba(15, 23, 42, 0.78) 0%, rgba(15, 23, 42, 0.92) 100%)">Hitam Pekat Modern</option>
+                                <option value="linear-gradient(135deg, rgba(14, 116, 144, 0.55) 0%, rgba(15, 23, 42, 0.88) 100%)">Cyan & Navy</option>
+                            </select>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3 pt-2">
+                            <button type="submit" class="px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-md transition-colors flex items-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-floppy-disk"></i> Simpan Tampilan Utama
+                            </button>
+                            <button type="button" onclick="resetHeroConfig()" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors cursor-pointer">
+                                Reset Default
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- TAB 3: GANTI USERNAME & PASSWORD ADMIN -->
+            <div id="tab-panel-akun" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+                <div class="max-w-lg">
+                    <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900 mb-1">Ganti Username & Password Admin</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mb-6">Perbarui kredensial login untuk Portal Khusus Admin Wifi INTEK.</p>
+
+                    <form onsubmit="saveAdminCredentials(event)" autocomplete="off" class="space-y-4">
+                        <div>
+                            <label for="new-admin-username" class="block text-sm font-bold text-slate-700 mb-1.5">Username Baru</label>
+                            <input type="text" id="new-admin-username" required autocomplete="off"
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                        <div>
+                            <label for="new-admin-password" class="block text-sm font-bold text-slate-700 mb-1.5">Password Baru</label>
+                            <input type="password" id="new-admin-password" required autocomplete="new-password" placeholder="Minimal 4 karakter"
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                        <div>
+                            <label for="confirm-admin-password" class="block text-sm font-bold text-slate-700 mb-1.5">Konfirmasi Password Baru</label>
+                            <input type="password" id="confirm-admin-password" required autocomplete="new-password" placeholder="Ulangi password baru"
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                        <button type="submit" class="px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-md transition-colors flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-shield-check"></i> Simpan Perubahan Akun
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SCRIPT LOGIKA PORTAL ADMIN, FORM PELANGGAN & SINKRONISASI            -->
+    <!-- ===================================================================== -->
+    <script>
+        (function () {
+            const DEFAULT_HERO = {
+                subtitle: "Jaringan Internet Fiber Optik & WiFi Super Cepat",
+                title: "Koneksi Tanpa Batas untuk Rumah & Bisnis Anda Bersama Wifi INTEK",
+                desc: "Nikmati layanan internet unlimited tanpa FUP dengan harga terjangkau mulai Rp 150.000/bulan. Pemasangan cepat, dukungan teknis 24/7, dan sinyal WiFi stabil di segala cuaca.",
+                bgUrl: "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=1920&q=80",
+                overlay: "linear-gradient(135deg, rgba(2, 132, 199, 0.35) 0%, rgba(15, 23, 42, 0.88) 55%, rgba(2, 6, 23, 0.96) 100%)"
+            };
+
+            const ADMIN_WHATSAPP_NUMBER = "6285264614344";
+            const MAX_PHOTO_BYTES = 1024 * 1024; // Maksimal 1 MB
+            const ALLOWED_PHOTO_TYPES = ["image/jpeg", "image/jpg", "image/png"];
+
+            let registrantsList = [];
+            let currentHeroConfig = Object.assign({}, DEFAULT_HERO);
+            let currentAdminAuth = { username: "admin", password: "admin123" };
+            let isAdminLoggedIn = false;
+
+            let selectedHousePhoto = null; // { name, size, type, dataUrl }
+            let cameraStream = null;
+
+            const syncChannel = (typeof BroadcastChannel !== "undefined")
+                ? new BroadcastChannel("wifi_intek_sync_channel")
+                : null;
+
+            function broadcastSync(type, payload) {
+                try {
+                    if (syncChannel) {
+                        syncChannel.postMessage({ type: type, payload: payload, ts: Date.now() });
+                    }
+                } catch (err) {}
+            }
+
+            if (syncChannel) {
+                syncChannel.onmessage = function (event) {
+                    try {
+                        const msg = event && event.data;
+                        if (!msg || !msg.type) return;
+                        if (msg.type === "registrants_update" && Array.isArray(msg.payload)) {
+                            registrantsList = msg.payload;
+                            if (isAdminLoggedIn) {
+                                updateDashboardStats();
+                                renderDataTable();
+                            }
+                        } else if (msg.type === "hero_update" && msg.payload) {
+                            currentHeroConfig = Object.assign({}, DEFAULT_HERO, msg.payload);
+                            applyHeroToCustomerScreen();
+                            if (isAdminLoggedIn) populateHeroForm();
+                        } else if (msg.type === "auth_update" && msg.payload && msg.payload.username && msg.payload.password) {
+                            currentAdminAuth = {
+                                username: String(msg.payload.username),
+                                password: String(msg.payload.password)
+                            };
+                        }
+                    } catch (err) {}
+                };
+            }
+
+            window.showToast = function (message, type) {
+                if (!type) type = "info";
+                try {
+                    const container = document.getElementById("toast-container");
+                    if (!container) return;
+                    const toast = document.createElement("div");
+                    const styles = {
+                        success: "bg-emerald-600 text-white border-emerald-500",
+                        error: "bg-rose-600 text-white border-rose-500",
+                        warning: "bg-amber-500 text-slate-950 border-amber-400",
+                        info: "bg-slate-900 text-white border-slate-700"
+                    };
+                    const icons = {
+                        success: "fa-circle-check",
+                        error: "fa-circle-exclamation",
+                        warning: "fa-triangle-exclamation",
+                        info: "fa-circle-info"
+                    };
+                    toast.className = "pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 " + (styles[type] || styles.info);
+                    toast.innerHTML = '<i class="fa-solid ' + (icons[type] || icons.info) + ' text-base shrink-0"></i><span class="flex-1">' + escapeHtml(message) + '</span>';
+                    container.appendChild(toast);
+                    setTimeout(function () {
+                        toast.style.opacity = "0";
+                        toast.style.transform = "translateY(-8px)";
+                        setTimeout(function () {
+                            if (toast.parentNode) toast.parentNode.removeChild(toast);
+                        }, 300);
+                    }, 3400);
+                } catch (err) {}
+            };
+
+            function escapeHtml(str) {
+                return String(str || "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
+            }
+
+            window.togglePassField = function (inputId, btn) {
+                try {
+                    const input = document.getElementById(inputId);
+                    if (!input) return;
+                    const icon = btn ? btn.querySelector("i") : null;
+                    if (input.type === "password") {
+                        input.type = "text";
+                        if (icon) { icon.classList.remove("fa-eye"); icon.classList.add("fa-eye-slash"); }
+                    } else {
+                        input.type = "password";
+                        if (icon) { icon.classList.remove("fa-eye-slash"); icon.classList.add("fa-eye"); }
+                    }
+                } catch (err) {}
+            };
+
+            // =====================================================================
+            // KONTROL TAMPILAN UTAMA PELANGGAN & MODAL ADMIN LOGIN
+            // =====================================================================
+            window.toggleCustomerForm = function (show) {
+                if (typeof show === "undefined") show = true;
+                try {
+                    const custScreen = document.getElementById("portal-customer-screen");
+                    const dashScreen = document.getElementById("portal-dashboard-screen");
+                    const loginScreen = document.getElementById("portal-login-screen");
+
+                    if (loginScreen) {
+                        loginScreen.classList.add("hidden");
+                        loginScreen.classList.remove("flex");
+                    }
+                    if (dashScreen) {
+                        dashScreen.classList.add("hidden");
+                        dashScreen.classList.remove("flex");
+                    }
+                    if (custScreen) {
+                        custScreen.classList.remove("hidden");
+                        custScreen.classList.add("flex");
+                    }
+
+                    const formSection = document.getElementById("cust-form-section");
+                    if (!formSection) return;
+
+                    if (show) {
+                        formSection.classList.remove("hidden");
+                        formSection.scrollIntoView({ behavior: "smooth", block: "start" });
+                    } else {
+                        stopLiveCamera();
+                        formSection.classList.add("hidden");
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                    }
+                } catch (err) {
+                    window.showToast("Gagal membuka formulir pendaftaran.", "error");
+                }
+            };
+
+            window.selectPackageAndOpenForm = function (packageValue) {
+                try {
+                    const radios = document.querySelectorAll('input[name="cust_paket"]');
+                    radios.forEach(function (r) {
+                        if (r.value === packageValue) {
+                            r.checked = true;
+                        }
+                    });
+                    syncPackageCardsUI();
+                    window.toggleCustomerForm(true);
+                } catch (err) {}
+            };
+
+            window.openAdminLoginModal = function () {
+                try {
+                    if (isAdminLoggedIn) {
+                        showLoginDashboard();
+                        return;
+                    }
+                    const loginScreen = document.getElementById("portal-login-screen");
+                    const uEl = document.getElementById("portal-user");
+                    const pEl = document.getElementById("portal-pass");
+                    if (uEl) uEl.value = "";
+                    if (pEl) pEl.value = "";
+                    if (loginScreen) {
+                        loginScreen.classList.remove("hidden");
+                        loginScreen.classList.add("flex");
+                    }
+                    setTimeout(function () {
+                        if (uEl) uEl.focus();
+                    }, 80);
+                } catch (err) {}
+            };
+
+            window.closeAdminLoginModal = function () {
+                try {
+                    const loginScreen = document.getElementById("portal-login-screen");
+                    if (loginScreen) {
+                        loginScreen.classList.add("hidden");
+                        loginScreen.classList.remove("flex");
+                    }
+                } catch (err) {}
+            };
+
+            window.submitPortalLogin = function (event) {
+                if (event) event.preventDefault();
+                try {
+                    const uEl = document.getElementById("portal-user");
+                    const pEl = document.getElementById("portal-pass");
+                    const inputUser = (uEl ? uEl.value : "").trim();
+                    const inputPass = pEl ? pEl.value : "";
+
+                    if (inputUser === currentAdminAuth.username && inputPass === currentAdminAuth.password) {
+                        isAdminLoggedIn = true;
+                        window.closeAdminLoginModal();
+                        showLoginDashboard();
+                        window.showToast("Login Admin berhasil! Selamat datang di Portal Khusus Wifi INTEK.", "success");
+                    } else {
+                        window.showToast("Username atau Password Admin salah!", "error");
+                    }
+                } catch (err) {
+                    window.showToast("Terjadi kesalahan saat proses login.", "error");
+                }
+            };
+
+            function showLoginDashboard() {
+                const loginScreen = document.getElementById("portal-login-screen");
+                const dashScreen = document.getElementById("portal-dashboard-screen");
+                const custScreen = document.getElementById("portal-customer-screen");
+
+                if (loginScreen) {
+                    loginScreen.classList.add("hidden");
+                    loginScreen.classList.remove("flex");
+                }
+                if (custScreen) {
+                    custScreen.classList.add("hidden");
+                    custScreen.classList.remove("flex");
+                }
+                if (dashScreen) {
+                    dashScreen.classList.remove("hidden");
+                    dashScreen.classList.add("flex");
+                }
+
+                updateDashboardStats();
+                populateHeroForm();
+                renderDataTable();
+            }
+
+            window.openPublicApp = function (fromAdmin) {
+                try {
+                    const loginScreen = document.getElementById("portal-login-screen");
+                    const dashScreen = document.getElementById("portal-dashboard-screen");
+                    const custScreen = document.getElementById("portal-customer-screen");
+                    const backBtn = document.getElementById("btn-back-to-admin");
+                    const adminLoginBtn = document.getElementById("btn-open-admin-login");
+
+                    if (loginScreen) {
+                        loginScreen.classList.add("hidden");
+                        loginScreen.classList.remove("flex");
+                    }
+                    if (dashScreen) {
+                        dashScreen.classList.add("hidden");
+                        dashScreen.classList.remove("flex");
+                    }
+                    if (custScreen) {
+                        custScreen.classList.remove("hidden");
+                        custScreen.classList.add("flex");
+                    }
+                    if (backBtn) {
+                        if (fromAdmin || isAdminLoggedIn) {
+                            backBtn.classList.remove("hidden");
+                            backBtn.classList.add("inline-flex");
+                        } else {
+                            backBtn.classList.add("hidden");
+                            backBtn.classList.remove("inline-flex");
+                        }
+                    }
+                    if (adminLoginBtn) {
+                        if (isAdminLoggedIn) {
+                            adminLoginBtn.classList.add("hidden");
+                        } else {
+                            adminLoginBtn.classList.remove("hidden");
+                            adminLoginBtn.classList.add("inline-flex");
+                        }
+                    }
+                    applyHeroToCustomerScreen();
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                } catch (err) {}
+            };
+
+            window.backToAdminFromCustomer = function () {
+                try {
+                    const custScreen = document.getElementById("portal-customer-screen");
+                    if (custScreen) {
+                        custScreen.classList.add("hidden");
+                        custScreen.classList.remove("flex");
+                    }
+                    if (isAdminLoggedIn) {
+                        showLoginDashboard();
+                    } else {
+                        window.openAdminLoginModal();
+                    }
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                } catch (err) {}
+            };
+
+            window.logoutPortal = function () {
+                try {
+                    isAdminLoggedIn = false;
+                    const dashScreen = document.getElementById("portal-dashboard-screen");
+                    const custScreen = document.getElementById("portal-customer-screen");
+                    const adminLoginBtn = document.getElementById("btn-open-admin-login");
+                    const backBtn = document.getElementById("btn-back-to-admin");
+
+                    if (dashScreen) {
+                        dashScreen.classList.add("hidden");
+                        dashScreen.classList.remove("flex");
+                    }
+                    if (custScreen) {
+                        custScreen.classList.remove("hidden");
+                        custScreen.classList.add("flex");
+                    }
+                    if (adminLoginBtn) {
+                        adminLoginBtn.classList.remove("hidden");
+                        adminLoginBtn.classList.add("inline-flex");
+                    }
+                    if (backBtn) {
+                        backBtn.classList.add("hidden");
+                        backBtn.classList.remove("inline-flex");
+                    }
+                    window.showToast("Anda telah keluar dari Portal Admin.", "info");
+                } catch (err) {}
+            };
+
+            // =====================================================================
+            // FOTO RUMAH CALON PELANGGAN & KAMERA OTOMATIS (MAX 1 MB, JPG/JPEG/PNG)
+            // =====================================================================
+            function formatBytes(bytes) {
+                if (!bytes && bytes !== 0) return "-";
+                if (bytes < 1024) return bytes + " B";
+                if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+                return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+            }
+
+            function renderHousePhotoPreview(photoObj) {
+                const wrapper = document.getElementById("cust-foto-preview-wrapper");
+                const img = document.getElementById("cust-foto-preview");
+                const nameEl = document.getElementById("cust-foto-nama-file");
+                const sizeEl = document.getElementById("cust-foto-ukuran-file");
+                const statusEl = document.getElementById("cust-foto-status");
+
+                if (!photoObj || !photoObj.dataUrl) {
+                    if (wrapper) wrapper.classList.add("hidden");
+                    if (img) img.src = "#";
+                    if (nameEl) nameEl.textContent = "-";
+                    if (sizeEl) sizeEl.textContent = "-";
+                    return;
+                }
+
+                if (img) img.src = photoObj.dataUrl;
+                if (nameEl) nameEl.textContent = photoObj.name || "foto-rumah.jpg";
+                if (sizeEl) sizeEl.textContent = "Ukuran: " + formatBytes(photoObj.size) + " (Maks. 1 MB)";
+                if (wrapper) wrapper.classList.remove("hidden");
+                if (statusEl) {
+                    statusEl.innerHTML = '<span class="text-emerald-600 font-semibold"><i class="fa-solid fa-check-circle mr-1"></i> Foto rumah siap dikirim (ukuran & format valid).</span>';
+                }
+            }
+
+            window.clearHousePhoto = function () {
+                selectedHousePhoto = null;
+                const camInput = document.getElementById("cust-foto-camera");
+                const fileInput = document.getElementById("cust-foto-file");
+                const statusEl = document.getElementById("cust-foto-status");
+                if (camInput) camInput.value = "";
+                if (fileInput) fileInput.value = "";
+                renderHousePhotoPreview(null);
+                if (statusEl) {
+                    statusEl.innerHTML = 'Klik <strong>Kamera Otomatis</strong> untuk memfoto rumah langsung. Format: <strong>JPEG, JPG, atau PNG</strong>, ukuran maksimal <strong>1 MB</strong>.';
+                }
+            };
+
+            window.handleHousePhotoSelection = function (file) {
+                const statusEl = document.getElementById("cust-foto-status");
+                if (!file) return;
+
+                const mimeType = String(file.type || "").toLowerCase();
+                const extName = String(file.name || "").toLowerCase();
+                const isValidFormat = ALLOWED_PHOTO_TYPES.indexOf(mimeType) !== -1 || /\.(jpe?g|png)$/i.test(extName);
+
+                if (!isValidFormat) {
+                    window.clearHousePhoto();
+                    if (statusEl) {
+                        statusEl.innerHTML = '<span class="text-rose-600 font-semibold">Format file harus JPEG, JPG, atau PNG.</span>';
+                    }
+                    window.showToast("Format foto tidak didukung! Gunakan JPEG, JPG, atau PNG.", "error");
+                    return;
+                }
+
+                if (file.size > MAX_PHOTO_BYTES) {
+                    window.clearHousePhoto();
+                    if (statusEl) {
+                        statusEl.innerHTML = '<span class="text-rose-600 font-semibold">Ukuran foto (' + formatBytes(file.size) + ') melebihi batas maksimal 1 MB!</span>';
+                    }
+                    window.showToast("Ukuran foto tidak boleh melebihi 1 MB!", "error");
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    const dataUrl = ev && ev.target ? ev.target.result : "";
+                    if (!dataUrl) {
+                        window.showToast("Gagal membaca file foto rumah.", "error");
+                        return;
+                    }
+                    selectedHousePhoto = {
+                        name: file.name || "foto-rumah-pelanggan.jpg",
+                        size: file.size,
+                        type: mimeType || "image/jpeg",
+                        dataUrl: dataUrl
+                    };
+                    renderHousePhotoPreview(selectedHousePhoto);
+                    window.showToast("Foto rumah berhasil dimuat!", "success");
+                };
+                reader.onerror = function () {
+                    window.showToast("Terjadi kesalahan saat membaca foto.", "error");
+                };
+                reader.readAsDataURL(file);
+            };
+
+            window.stopLiveCamera = function () {
+                try {
+                    if (cameraStream) {
+                        cameraStream.getTracks().forEach(function (track) { track.stop(); });
+                        cameraStream = null;
+                    }
+                    const video = document.getElementById("house-camera-video");
+                    if (video) {
+                        video.pause();
+                        video.srcObject = null;
+                    }
+                    const box = document.getElementById("live-camera-box");
+                    if (box) box.classList.add("hidden");
+                } catch (err) {}
+            };
+
+            function triggerNativeCameraInput() {
+                try {
+                    const camInput = document.getElementById("cust-foto-camera");
+                    if (!camInput) return false;
+                    if (typeof camInput.showPicker === "function") {
+                        try {
+                            camInput.showPicker();
+                            return true;
+                        } catch (pickerErr) {}
+                    }
+                    camInput.click();
+                    return true;
+                } catch (err) {
+                    return false;
+                }
+            }
+
+            window.openAutoHouseCamera = function () {
+                try {
+                    window.stopLiveCamera();
+
+                    const box = document.getElementById("live-camera-box");
+                    const video = document.getElementById("house-camera-video");
+                    const mediaDevices = (navigator && navigator.mediaDevices) ? navigator.mediaDevices : null;
+
+                    if (mediaDevices && typeof mediaDevices.getUserMedia === "function" && video && box) {
+                        box.classList.remove("hidden");
+
+                        const getStreamPromise = mediaDevices.getUserMedia({
+                            video: { facingMode: { ideal: "environment" } },
+                            audio: false
+                        }).catch(function () {
+                            return mediaDevices.getUserMedia({ video: true, audio: false });
+                        });
+
+                        getStreamPromise.then(function (stream) {
+                            cameraStream = stream;
+                            video.srcObject = stream;
+                            const playPromise = video.play();
+                            if (playPromise && typeof playPromise.catch === "function") {
+                                playPromise.catch(function () {});
+                            }
+                            window.showToast("Kamera otomatis aktif. Arahkan ke rumah pelanggan.", "info");
+                        }).catch(function () {
+                            box.classList.add("hidden");
+                            const opened = triggerNativeCameraInput();
+                            if (!opened) {
+                                window.showToast("Kamera tidak dapat diakses. Gunakan tombol Pilih File.", "warning");
+                            }
+                        });
+                    } else {
+                        const opened = triggerNativeCameraInput();
+                        if (!opened) {
+                            window.showToast("Kamera tidak didukung di perangkat ini. Gunakan Pilih File.", "warning");
+                        }
+                    }
+                } catch (err) {
+                    triggerNativeCameraInput();
+                }
+            };
+
+            window.captureFromLiveCamera = function () {
+                try {
+                    const video = document.getElementById("house-camera-video");
+                    const canvas = document.getElementById("house-camera-canvas");
+                    if (!video || !canvas || !video.videoWidth || !video.videoHeight) {
+                        window.showToast("Kamera belum siap, silakan coba lagi.", "warning");
+                        return;
+                    }
+
+                    let targetW = video.videoWidth;
+                    let targetH = video.videoHeight;
+                    const maxDim = 1280;
+                    if (targetW > maxDim || targetH > maxDim) {
+                        const ratio = Math.min(maxDim / targetW, maxDim / targetH);
+                        targetW = Math.round(targetW * ratio);
+                        targetH = Math.round(targetH * ratio);
+                    }
+
+                    canvas.width = targetW;
+                    canvas.height = targetH;
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(video, 0, 0, targetW, targetH);
+
+                    let quality = 0.85;
+                    let dataUrl = canvas.toDataURL("image/jpeg", quality);
+                    while (dataUrl.length * 0.75 > MAX_PHOTO_BYTES && quality > 0.35) {
+                        quality -= 0.1;
+                        dataUrl = canvas.toDataURL("image/jpeg", quality);
+                    }
+
+                    const approxBytes = Math.round(dataUrl.split(",")[1].length * 0.75);
+                    if (approxBytes > MAX_PHOTO_BYTES) {
+                        window.showToast("Hasil foto melebihi 1 MB. Coba gunakan Pilih File di bawah 1 MB.", "error");
+                        return;
+                    }
+
+                    selectedHousePhoto = {
+                        name: "foto-rumah-" + Date.now() + ".jpg",
+                        size: approxBytes,
+                        type: "image/jpeg",
+                        dataUrl: dataUrl
+                    };
+                    renderHousePhotoPreview(selectedHousePhoto);
+                    window.stopLiveCamera();
+                    window.showToast("Foto rumah berhasil diambil dari kamera!", "success");
+                } catch (err) {
+                    window.showToast("Gagal mengambil foto dari kamera.", "error");
+                }
+            };
+
+            // =====================================================================
+            // KIRIM PENDAFTARAN PELANGGAN & OTOMATIS WHATSAPP KE +6285264614344
+            // =====================================================================
+            function formatPhoneToWA(phone) {
+                let cleaned = String(phone || "").replace(/[^\d+]/g, "");
+                if (cleaned.startsWith("+")) cleaned = cleaned.slice(1);
+                if (cleaned.startsWith("0")) cleaned = "62" + cleaned.slice(1);
+                return cleaned;
+            }
+
+            window.submitCustomerForm = function (event) {
+                if (event) event.preventDefault();
+                try {
+                    const namaEl = document.getElementById("cust-nama");
+                    const waEl = document.getElementById("cust-wa");
+                    const alamatEl = document.getElementById("cust-alamat");
+                    const paketRadio = document.querySelector('input[name="cust_paket"]:checked');
+
+                    const nama = (namaEl ? namaEl.value : "").trim();
+                    const noHpRaw = (waEl ? waEl.value : "").trim();
+                    const paket = paketRadio ? paketRadio.value : "Paket 150.000 ( 13 Mbps )";
+                    const alamat = (alamatEl ? alamatEl.value : "").trim();
+
+                    if (!nama || !noHpRaw || !alamat) {
+                        window.showToast("Mohon lengkapi Nama, No HP (WA), dan Alamat pemasangan.", "warning");
+                        return;
+                    }
+
+                    if (!selectedHousePhoto || !selectedHousePhoto.dataUrl) {
+                        window.showToast("Silakan ambil atau unggah Foto Rumah calon pelanggan terlebih dahulu (maks. 1 MB).", "warning");
+                        return;
+                    }
+
+                    const newEntry = {
+                        id: "REG-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(),
+                        createdAt: new Date().toISOString(),
+                        nama: nama,
+                        noHp: formatPhoneToWA(noHpRaw),
+                        noHpAsli: noHpRaw,
+                        paket: paket,
+                        alamat: alamat,
+                        fotoRumah: selectedHousePhoto.dataUrl,
+                        fotoNama: selectedHousePhoto.name,
+                        fotoUkuran: formatBytes(selectedHousePhoto.size),
+                        status: "Baru"
+                    };
+
+                    registrantsList.unshift(newEntry);
+                    broadcastSync("registrants_update", registrantsList);
+
+                    if (isAdminLoggedIn) {
+                        updateDashboardStats();
+                        renderDataTable();
+                    }
+
+                    const pesanWA =
+                        "*PENDAFTARAN BARU WIFI INTEK*\n" +
+                        "----------------------------------\n" +
+                        "*Nama:* " + nama + "\n" +
+                        "*No HP (WA):* " + noHpRaw + "\n" +
+                        "*Pilihan Paket:* " + paket + "\n" +
+                        "*Alamat:* " + alamat + "\n" +
+                        "*Foto Rumah:* " + selectedHousePhoto.name + " (" + formatBytes(selectedHousePhoto.size) + " - terlampir di Portal Admin)\n" +
+                        "----------------------------------\n" +
+                        "Mohon segera diproses pemasangan jaringan Wifi INTEK.";
+
+                    const waUrl = "https://wa.me/" + ADMIN_WHATSAPP_NUMBER + "?text=" + encodeURIComponent(pesanWA);
+                    showWaModal(waUrl);
+
+                    try {
+                        window.open(waUrl, "_blank", "noopener,noreferrer");
+                    } catch (e) {}
+
+                    const formEl = document.getElementById("cust-registration-form");
+                    if (formEl) formEl.reset();
+                    window.clearHousePhoto();
+                    syncPackageCardsUI();
+                    window.showToast("Pendaftaran & foto rumah tersimpan ke Portal Admin + WhatsApp siap!", "success");
+                } catch (err) {
+                    window.showToast("Gagal mengirim pendaftaran. Silakan coba lagi.", "error");
+                }
+            };
+
+            function showWaModal(waUrl) {
+                const modal = document.getElementById("wa-modal");
+                const actions = document.getElementById("wa-modal-actions");
+                if (!modal || !actions) return;
+
+                actions.innerHTML =
+                    '<a href="' + escapeHtml(waUrl) + '" target="_blank" rel="noopener noreferrer" ' +
+                    'class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center justify-between transition-colors shadow-sm">' +
+                    '<span class="flex items-center gap-2.5"><i class="fa-brands fa-whatsapp text-lg"></i><span>Kirim ke Admin (+6285264614344)</span></span>' +
+                    '<i class="fa-solid fa-arrow-up-right-from-square text-xs"></i></a>';
+
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+            }
+
+            window.closeWaModal = function () {
+                const modal = document.getElementById("wa-modal");
+                if (modal) {
+                    modal.classList.add("hidden");
+                    modal.classList.remove("flex");
+                }
+            };
+
+            // =====================================================================
+            // DASHBOARD ADMIN: TAB, TABEL, TAMPILAN & AKUN
+            // =====================================================================
+            window.switchPortalTab = function (tabName) {
+                const panels = ["pendaftar", "tampilan", "akun"];
+                panels.forEach(function (name) {
+                    const panel = document.getElementById("tab-panel-" + name);
+                    const btn = document.getElementById("tab-btn-" + name);
+                    if (panel) {
+                        if (name === tabName) panel.classList.remove("hidden");
+                        else panel.classList.add("hidden");
+                    }
+                    if (btn) {
+                        if (name === tabName) {
+                            btn.className = "portal-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-sky-600 text-white shadow-sm transition-all flex items-center gap-2 cursor-pointer";
+                        } else {
+                            btn.className = "portal-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 transition-all flex items-center gap-2 cursor-pointer";
+                        }
+                    }
+                });
+            };
+
+            function getPackagePrice(paketStr) {
+                if (!paketStr) return 0;
+                if (paketStr.indexOf("150.000") !== -1) return 150000;
+                if (paketStr.indexOf("200.000") !== -1) return 200000;
+                if (paketStr.indexOf("250.000") !== -1) return 250000;
+                return 0;
+            }
+
+            function formatRupiah(num) {
+                return "Rp " + Number(num || 0).toLocaleString("id-ID");
+            }
+
+            function updateDashboardStats() {
+                const total = registrantsList.length;
+                const baru = registrantsList.filter(function (r) { return r.status !== "Terpasang"; }).length;
+                const terpasang = registrantsList.filter(function (r) { return r.status === "Terpasang"; }).length;
+                const omzet = registrantsList.reduce(function (acc, r) { return acc + getPackagePrice(r.paket); }, 0);
+
+                const elTotal = document.getElementById("stat-total");
+                const elBaru = document.getElementById("stat-baru");
+                const elTerpasang = document.getElementById("stat-terpasang");
+                const elOmzet = document.getElementById("stat-omzet");
+
+                if (elTotal) elTotal.textContent = String(total);
+                if (elBaru) elBaru.textContent = String(baru);
+                if (elTerpasang) elTerpasang.textContent = String(terpasang);
+                if (elOmzet) elOmzet.textContent = formatRupiah(omzet);
+            }
+
+            window.renderDataTable = function () {
+                const tbody = document.getElementById("registrants-tbody");
+                if (!tbody) return;
+
+                const searchEl = document.getElementById("search-input");
+                const filterEl = document.getElementById("filter-paket");
+                const query = (searchEl ? searchEl.value : "").trim().toLowerCase();
+                const paketFilter = filterEl ? filterEl.value : "";
+
+                const filtered = registrantsList.filter(function (item) {
+                    const matchPaket = !paketFilter || item.paket === paketFilter;
+                    const matchQuery = !query ||
+                        String(item.nama || "").toLowerCase().indexOf(query) !== -1 ||
+                        String(item.noHpAsli || item.noHp || "").toLowerCase().indexOf(query) !== -1 ||
+                        String(item.alamat || "").toLowerCase().indexOf(query) !== -1 ||
+                        String(item.paket || "").toLowerCase().indexOf(query) !== -1;
+                    return matchPaket && matchQuery;
+                });
+
+                if (filtered.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="9" class="py-12 px-4 text-center text-slate-400"><i class="fa-solid fa-inbox text-3xl mb-2 block text-slate-300"></i>Belum ada data pendaftaran pelanggan yang sesuai.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = filtered.map(function (item, idx) {
+                    const tanggal = item.createdAt
+                        ? new Date(item.createdAt).toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
+                        : "-";
+                    const isDone = item.status === "Terpasang";
+                    const statusBadge = isDone
+                        ? '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700"><i class="fa-solid fa-check"></i> Terpasang</span>'
+                        : '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700"><i class="fa-solid fa-hourglass-half"></i> Baru</span>';
+
+                    const waPelangganLink = "https://wa.me/" + encodeURIComponent(item.noHp || "") + "?text=" + encodeURIComponent("Halo " + item.nama + ", kami dari tim Wifi INTEK terkait pendaftaran " + item.paket + ".");
+                    const photoHtml = item.fotoRumah
+                        ? '<a href="' + escapeHtml(item.fotoRumah) + '" target="_blank" rel="noopener noreferrer" class="group inline-flex items-center gap-2"><img src="' + escapeHtml(item.fotoRumah) + '" alt="Foto Rumah ' + escapeHtml(item.nama) + '" class="w-14 h-11 object-cover rounded-lg border border-slate-200 group-hover:scale-105 transition-transform"><span class="text-xs text-sky-700 font-semibold underline">Lihat</span></a>'
+                        : '<span class="text-slate-400 text-xs">-</span>';
+
+                    return (
+                        '<tr class="hover:bg-slate-50/90 transition-colors">' +
+                        '<td class="py-3.5 px-4 font-semibold text-slate-500">' + (idx + 1) + "</td>" +
+                        '<td class="py-3.5 px-4 whitespace-nowrap text-xs text-slate-500">' + escapeHtml(tanggal) + "</td>" +
+                        '<td class="py-3.5 px-4 font-bold text-slate-900">' + escapeHtml(item.nama) + "</td>" +
+                        '<td class="py-3.5 px-4 whitespace-nowrap"><a href="' + waPelangganLink + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-emerald-700 hover:underline font-medium"><i class="fa-brands fa-whatsapp"></i> ' + escapeHtml(item.noHpAsli || item.noHp) + "</a></td>" +
+                        '<td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-semibold text-xs border border-sky-200/70">' + escapeHtml(item.paket) + "</span></td>" +
+                        '<td class="py-3.5 px-4 max-w-xs"><p class="line-clamp-2 text-slate-600">' + escapeHtml(item.alamat) + "</p></td>" +
+                        '<td class="py-3.5 px-4 whitespace-nowrap">' + photoHtml + "</td>" +
+                        '<td class="py-3.5 px-4 whitespace-nowrap">' + statusBadge + "</td>" +
+                        '<td class="py-3.5 px-4 whitespace-nowrap text-center"><div class="inline-flex items-center gap-1.5">' +
+                        '<button type="button" onclick="toggleRegistrantStatus(\'' + escapeHtml(item.id) + '\')" title="Ubah Status" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">' + (isDone ? "Set Baru" : "Set Pasang") + "</button>" +
+                        '<button type="button" onclick="deleteRegistrant(\'' + escapeHtml(item.id) + '\')" title="Hapus Data" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 transition-colors cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>' +
+                        "</div></td></tr>"
+                    );
+                }).join("");
+            };
+
+            window.toggleRegistrantStatus = function (id) {
+                registrantsList = registrantsList.map(function (item) {
+                    if (item.id === id) {
+                        const nextStatus = item.status === "Terpasang" ? "Baru" : "Terpasang";
+                        return Object.assign({}, item, { status: nextStatus });
+                    }
+                    return item;
+                });
+                broadcastSync("registrants_update", registrantsList);
+                updateDashboardStats();
+                renderDataTable();
+                window.showToast("Status pelanggan diperbarui.", "success");
+            };
+
+            window.deleteRegistrant = function (id) {
+                registrantsList = registrantsList.filter(function (item) { return item.id !== id; });
+                broadcastSync("registrants_update", registrantsList);
+                updateDashboardStats();
+                renderDataTable();
+                window.showToast("Data pendaftar dihapus.", "info");
+            };
+
+            window.exportToCSV = function () {
+                if (registrantsList.length === 0) {
+                    window.showToast("Tidak ada data untuk diexport.", "warning");
+                    return;
+                }
+                const headers = ["ID", "Tanggal", "Nama", "No HP (WA)", "Pilihan Paket", "Alamat", "Nama Foto Rumah", "Ukuran Foto", "Status"];
+                const rows = registrantsList.map(function (r) {
+                    return [
+                        r.id,
+                        r.createdAt || "",
+                        r.nama || "",
+                        r.noHpAsli || r.noHp || "",
+                        r.paket || "",
+                        r.alamat || "",
+                        r.fotoNama || "",
+                        r.fotoUkuran || "",
+                        r.status || "Baru"
+                    ].map(function (val) { return '"' + String(val).replace(/"/g, '""') + '"'; }).join(",");
+                });
+                const csvContent = "\uFEFF" + [headers.join(",")].concat(rows).join("\n");
+                const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "pendaftar-wifi-intek-" + new Date().toISOString().slice(0, 10) + ".csv";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                window.showToast("Data berhasil diexport ke CSV.", "success");
+            };
+
+            function populateHeroForm() {
+                const subEl = document.getElementById("hero-subtitle-input");
+                const titleEl = document.getElementById("hero-title-input");
+                const descEl = document.getElementById("hero-desc-input");
+                const bgEl = document.getElementById("hero-bg-input");
+                const overlayEl = document.getElementById("hero-overlay-select");
+
+                if (subEl) subEl.value = currentHeroConfig.subtitle;
+                if (titleEl) titleEl.value = currentHeroConfig.title;
+                if (descEl) descEl.value = currentHeroConfig.desc;
+                if (bgEl) bgEl.value = currentHeroConfig.bgUrl;
+                if (overlayEl) overlayEl.value = currentHeroConfig.overlay;
+            }
+
+            window.setPresetBg = function (url) {
+                const bgEl = document.getElementById("hero-bg-input");
+                if (bgEl) bgEl.value = url;
+            };
+
+            window.saveHeroConfig = function (event) {
+                if (event) event.preventDefault();
+                currentHeroConfig = {
+                    subtitle: (document.getElementById("hero-subtitle-input").value || "").trim() || DEFAULT_HERO.subtitle,
+                    title: (document.getElementById("hero-title-input").value || "").trim() || DEFAULT_HERO.title,
+                    desc: (document.getElementById("hero-desc-input").value || "").trim() || DEFAULT_HERO.desc,
+                    bgUrl: (document.getElementById("hero-bg-input").value || "").trim() || DEFAULT_HERO.bgUrl,
+                    overlay: (document.getElementById("hero-overlay-select").value || "").trim() || DEFAULT_HERO.overlay
+                };
+                applyHeroToCustomerScreen();
+                broadcastSync("hero_update", currentHeroConfig);
+                window.showToast("Tampilan background & teks utama berhasil disimpan!", "success");
+            };
+
+            window.resetHeroConfig = function () {
+                currentHeroConfig = Object.assign({}, DEFAULT_HERO);
+                populateHeroForm();
+                applyHeroToCustomerScreen();
+                broadcastSync("hero_update", currentHeroConfig);
+                window.showToast("Tampilan dikembalikan ke pengaturan default.", "info");
+            };
+
+            window.saveAdminCredentials = function (event) {
+                if (event) event.preventDefault();
+                const newUser = (document.getElementById("new-admin-username").value || "").trim();
+                const newPass = document.getElementById("new-admin-password").value || "";
+                const confirmPass = document.getElementById("confirm-admin-password").value || "";
+
+                if (newUser.length < 3) {
+                    window.showToast("Username minimal 3 karakter.", "warning");
+                    return;
+                }
+                if (newPass.length < 4) {
+                    window.showToast("Password minimal 4 karakter.", "warning");
+                    return;
+                }
+                if (newPass !== confirmPass) {
+                    window.showToast("Konfirmasi password tidak cocok!", "error");
+                    return;
+                }
+
+                currentAdminAuth = { username: newUser, password: newPass };
+                broadcastSync("auth_update", currentAdminAuth);
+
+                document.getElementById("new-admin-password").value = "";
+                document.getElementById("confirm-admin-password").value = "";
+                window.showToast("Username & Password Admin berhasil diperbarui!", "success");
+            };
+
+            function checkUrlRouting() {
+                try {
+                    const params = new URLSearchParams(window.location.search || "");
+                    const hash = String(window.location.hash || "").toLowerCase();
+                    if (params.get("mode") === "daftar" || hash.indexOf("daftar") !== -1 || hash.indexOf("form") !== -1) {
+                        window.toggleCustomerForm(true);
+                    }
+                } catch (err) {}
+            }
+
+            function initPortal() {
+                try {
+                    const yearEl = document.getElementById("footer-year");
+                    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+                    setupCustPackageCards();
+                    applyHeroToCustomerScreen();
+                    checkUrlRouting();
+                } catch (err) {}
+            }
+
+            window.addEventListener("hashchange", checkUrlRouting);
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", initPortal);
+            } else {
+                initPortal();
+            }
+        })();
+    </script>
+</body>
+</html>
